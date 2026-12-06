@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Duel } from './data'
-import { duelRecord, iqSummary, rankRows, tipStats, totals } from './standings'
+import { duelRecord, iqSummary, rankMoves, rankRows, tipStats, totals } from './standings'
 
 describe('rankRows', () => {
   it('gives equal points the same rank and does not skip the next', () => {
@@ -93,5 +93,15 @@ describe('rankRows tie-break and tipStats', () => {
       { user_id: 'x', kind: '1x2', home_goals: null, away_goals: null, points: 0, ...base },
     ], 1).get('x')!
     expect(s).toEqual({ exact: 1, right: 1, wrong: 1, avgError: 2 })
+  })
+})
+
+describe('rankMoves', () => {
+  it('reports places gained and lost, and leaves out unchanged or new players', () => {
+    const m = rankMoves(
+      [{ user_id: 'b', rank: 1 }, { user_id: 'a', rank: 2 }, { user_id: 'c', rank: 3 }, { user_id: 'n', rank: 4 }],
+      [{ user_id: 'a', rank: 1 }, { user_id: 'c', rank: 3 }, { user_id: 'b', rank: 4 }],
+    )
+    expect([...m]).toEqual([['b', 3], ['a', -1]])
   })
 })

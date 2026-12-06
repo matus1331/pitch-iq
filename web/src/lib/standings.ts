@@ -30,6 +30,17 @@ export function rankRows<T extends Row & TieBreak>(rows: T[]): (T & { rank: numb
   })
 }
 
+/** Places each player moved from `before` to `now` (positive = up); players who kept their place are left out. */
+export function rankMoves(now: { user_id: string; rank: number }[], before: { user_id: string; rank: number }[]): Map<string, number> {
+  const was = new Map(before.map((r) => [r.user_id, r.rank]))
+  const moves = new Map<string, number>()
+  for (const r of now) {
+    const d = (was.get(r.user_id) ?? r.rank) - r.rank
+    if (d) moves.set(r.user_id, d)
+  }
+  return moves
+}
+
 export interface TipResult {
   user_id: string
   kind: '1x2' | 'exact'

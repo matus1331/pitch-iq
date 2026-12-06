@@ -80,6 +80,7 @@ export function HowToPlay() {
         <h2 className="text-base font-semibold text-neutral-900">Čo je v tabuľke</h2>
         <p>V tabuľkách Premier League a Liga majstrov je pri každom hráčovi rozpis jeho tipov na výsledky zápasov. V tabuľke Môj klub sú body za klubové tipy a zostavu spolu, pri hráčovi vidíš aj „z toho zostava“.</p>
         <ul className="space-y-1.5">
+          <li><b>Z Zápasy:</b> koľko vyhodnotených zápasov hráč natipoval.</li>
           <li><b>🎯 Presný výsledok:</b> koľkokrát trafil skóre presne (6 IQ).</li>
           <li><b>✓ Správny víťaz alebo remíza:</b> správny výsledok zápasu, ale skóre nesedelo (3 IQ).</li>
           <li><b>✗ Netrafené:</b> tip bol zlý (0 IQ).</li>
