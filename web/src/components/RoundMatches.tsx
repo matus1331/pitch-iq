@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { type CardTeam, type MatchTip, MatchTipCard, type SaveTip } from '@/components/MatchTipCard'
 import type { Fixture, Profile } from '@/lib/data'
+import { groupRound } from '@/lib/roundView'
 import { timeLeft } from '@/lib/time'
 
 /** One round to tip: how many matches are tipped, then a card per match. Shared by both competitions. */
@@ -28,7 +29,13 @@ export function RoundMatches({ round, postponed = [], tips, teamOf, profiles, us
     return () => clearInterval(t)
   }, [])
 
-  const open = round.filter((f) => !f.started && f.kickoff_time && Date.parse(f.kickoff_time) > now)
+  const { open, live, done, undated } = groupRound(round, now)
+  const groups = [
+    { title: 'Na tipovanie', list: open },
+    { title: 'Práve sa hrá', list: live },
+    { title: 'Odložené zápasy', list: [...postponed, ...undated] },
+    { title: 'Odohrané', list: done, id: 'odohrane' },
+  ].filter((g) => g.list.length > 0)
   const mine = (f: Fixture) => tips.find((t) => t.fixture_id === f.id && t.user_id === userId)
   const tipped = open.filter(mine).length
   const nextKickoff = open.find((f) => !mine(f)) ?? open[0]
@@ -65,15 +72,21 @@ export function RoundMatches({ round, postponed = [], tips, teamOf, profiles, us
               {tipped < open.length ? 'Najbližší nenatipovaný zápas' : 'Najbližší zápas'} začína o {timeLeft(Date.parse(nextKickoff.kickoff_time) - now)}. Tip sa zamkne pri výkope.
             </p>
           )}
+          {done.length > 0 && (
+            <button className="mt-1 py-1 text-sm font-semibold underline underline-offset-4"
+              onClick={() => document.getElementById('odohrane')?.scrollIntoView({ block: 'start' })}>
+              Odohrané zápasy a body ({done.length})
+            </button>
+          )}
         </div>
       )}
-      <div className="space-y-3">{round.map(card)}</div>
-      {postponed.length > 0 && (
-        <>
-          <h2 className="font-heading mt-8 mb-3 text-2xl">Odložené zápasy</h2>
-          <div className="space-y-3">{postponed.map(card)}</div>
-        </>
-      )}
+      {groups.map((g, i) => (
+        <section key={g.title} id={g.id} className={`scroll-mt-4 ${i > 0 ? 'mt-8' : ''}`}>
+          {/* A round with one kind of matches needs no heading, except for postponed ones. */}
+          {(groups.length > 1 || g.title === 'Odložené zápasy') && <h2 className="font-heading mb-3 text-2xl">{g.title}</h2>}
+          <div className="space-y-3">{g.list.map(card)}</div>
+        </section>
+      ))}
     </>
   )
 }

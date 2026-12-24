@@ -1,8 +1,9 @@
 import type { Session } from '@supabase/supabase-js'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { must, supabase } from './supabase'
-import type { RoundRow, TipResult } from './standings'
+import type { ScoredTip, SeasonResult } from './playerStats'
+import { allRows, must, supabase } from './supabase'
+import type { RoundRow } from './standings'
 
 export interface Team { id: number; code: number; name: string; short_name: string }
 export interface Profile { id: string; nickname: string; club_team_id: number | null }
@@ -45,6 +46,14 @@ export function useSession(): Session | null | undefined {
 export const useProfiles = () =>
   useQuery({ queryKey: ['profiles'], queryFn: async () => must(await supabase.from('profiles').select('*')) as Profile[] })
 
+/** Saved avatars by player (lib/avatar.ts); a player without one has the letter. */
+export const useAvatars = () =>
+  useQuery({
+    queryKey: ['avatars'],
+    queryFn: async () => new Map((must(await supabase.from('avatars').select('user_id, value')) as { user_id: string; value: string }[])
+      .map((a) => [a.user_id, a.value])),
+  })
+
 export function useMyProfile(userId: string | undefined) {
   const q = useProfiles()
   return { ...q, data: q.data?.find((p) => p.id === userId) ?? null }
@@ -79,17 +88,23 @@ export const useIqRows = () =>
     },
   })
 
-/** Scored match tips with the real score, for the standings' hit counts and accuracy. */
+/** Scored Premier League tips with their match, for the standings' hit counts and the player statistics. */
 export const useTipResults = () =>
   useQuery({
     queryKey: ['tip-results'],
     queryFn: async () => {
-      // ponytail: PostgREST returns at most 1000 rows; page this once a season has more scored tips.
-      const rows = must(await supabase.from('match_tips')
-        .select('user_id, kind, home_goals, away_goals, points, fixtures(gameweek_id, team_h_score, team_a_score)')
-        .not('points', 'is', null)) as unknown as (Omit<TipResult, 'gameweek_id' | 'team_h_score' | 'team_a_score'> & { fixtures: Pick<TipResult, 'gameweek_id' | 'team_h_score' | 'team_a_score'> | null })[]
-      return rows.map(({ fixtures, ...t }) => ({ ...t, ...fixtures })) as TipResult[]
+      const rows = await allRows<{ fixtures: object | null }>((from, to) => supabase.from('match_tips')
+        .select('user_id, fixture_id, kind, outcome, home_goals, away_goals, points, fixtures(gameweek_id, kickoff_time, team_h, team_a, team_h_score, team_a_score)')
+        .not('points', 'is', null).order('fixture_id').order('user_id').range(from, to))
+      return rows.map(({ fixtures, ...t }) => ({ ...t, ...fixtures, comp: 'pl' })) as ScoredTip[]
     },
+  })
+
+/** Final places of finished seasons, everybody's. */
+export const useSeasonResults = () =>
+  useQuery({
+    queryKey: ['season-results'],
+    queryFn: async () => must(await supabase.from('season_results').select('*').order('season', { ascending: false }).order('competition', { ascending: false })) as SeasonResult[],
   })
 
 /** Round duels compare result tips ('individual') or club tips ('club', switched off for now); 'match' is one match. */

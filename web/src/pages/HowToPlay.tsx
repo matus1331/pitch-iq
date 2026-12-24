@@ -74,6 +74,9 @@ export function HowToPlay() {
         <p><b>Duel o zápas:</b> ty aj súper si vyberiete tip 1, 1X, X, X2 alebo 2 (ty pri výzve, súper pri prijatí) a navzájom ho uvidíte až po výkope. Ak trafí len jeden z vás, berie celú stávku, s dvojtipom 1X alebo X2 len polovicu (a súper stratí toľko isto). Ak trafíte obaja alebo nikto, aj pri rovnakom tipe, je to remíza a Rešpekt sa nemení. Za kolo máš 3 zápasové duely a s tým istým hráčom na jeden zápas len jeden.</p>
         </>}
         <p><b>Liga majstrov:</b> samostatná súťaž v záložke LM, vlastnú tabuľku má v záložke Tabuľky. Body sú rovnaké ako pri Premier League, vo vyraďovacej časti platí skóre po 90 minútach. IQ z Ligy majstrov sa do levelu ani do tabuliek Premier League neráta.</p>
+        <p><b>Avatar:</b> v Profile ťukni na kruh s písmenom a vyber si karikatúru alebo vlastnú fotku. Uvidia ho ostatní hráči v tabuľkách a v dueloch. K písmenu sa môžeš kedykoľvek vrátiť.</p>
+        <p><b>Vitrína:</b> po poslednom zápase sezóny sa ti do Profilu natrvalo zapíše konečné umiestnenie v tipovaní Premier League aj Ligy majstrov. Prvý v Premier League je Majster, druhý Vicemajster. Vitrínu, štatistiky a odznaky iného hráča uvidíš, keď ťukneš na jeho meno.</p>
+        <p><b>Odznaky:</b> získavaš ich za tipy v prebiehajúcej sezóne, napríklad za presné výsledky alebo sériu trafených tipov. Každý má bronzový, strieborný a zlatý stupeň. V novej sezóne sa zbierajú odznova.</p>
         <p><b>Levely:</b> od 1 po {MAX_LEVEL}. Level nikdy neklesne: aj keď IQ po záporných bodoch zostavy klesne, level sa drží podľa najvyššieho dosiahnutého IQ. Nový titul dostaneš každých 5 levelov: {TITLES.map((t) => t.title).join(', ')}.</p>
       </div>
       <div id="tabulka" className="scroll-mt-4 space-y-3 rounded-xl bg-white p-4 text-sm text-neutral-700 shadow-md">

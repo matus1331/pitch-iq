@@ -46,10 +46,10 @@ describe('clSplit', () => {
 
 describe('clResults', () => {
   it('joins scored tips to their match and leaves out the unscored ones', () => {
-    const match = { id: 1, gameweek_id: 5, team_h_score: 2, team_a_score: 1 }
+    const match = { id: 1, gameweek_id: 5, kickoff_time: past, team_h: 7, team_a: 8, team_h_score: 2, team_a_score: 1 }
     const tip = { user_id: 'a', fixture_id: 1, kind: 'exact' as const, outcome: null, home_goals: 2, away_goals: 1, points: 6, is_final: true }
     expect(clResults([tip, { ...tip, user_id: 'b', points: null }, { ...tip, fixture_id: 9 }], [match])).toEqual([
-      { user_id: 'a', nickname: '', kind: 'exact', home_goals: 2, away_goals: 1, points: 6, gameweek_id: 5, team_h_score: 2, team_a_score: 1 },
+      { comp: 'cl', user_id: 'a', nickname: '', fixture_id: 1, kind: 'exact', outcome: null, kickoff_time: past, team_h: 7, team_a: 8, home_goals: 2, away_goals: 1, points: 6, gameweek_id: 5, team_h_score: 2, team_a_score: 1 },
     ])
   })
 })

@@ -168,7 +168,31 @@ Odkaz na appku a pozývací kód potom pošli kamošom.
   update profiles set club_team_id = <id> where nickname = '<prezyvka>';
   ```
 
+- Nevhodnú fotku v avatare zmažeš v SQL editore, hráčovi ostane písmeno:
+
+  ```sql
+  delete from avatars where user_id = (select id from profiles where nickname = '<prezyvka>');
+  ```
+
 - Bezplatný Supabase projekt sa uspí po týždni bez návštevy. Prebudíš ho v dashboarde jedným klikom.
+- Konečné poradie sezóny (trofeje vo Vitríne) zapíše plánovač sám do tabuľky `season_results`, každý deň o 4:05 UTC skontroluje, či sa odohral posledný zápas. Skôr než sezónu vymažeš, over, že tam je:
+
+  ```sql
+  select season, competition, count(*) from season_results group by 1, 2;
+  ```
+
+- Aj medzi sezónami Premier League treba staré dáta vyčistiť, lebo FPL používa tie isté čísla zápasov znova a staré tipy by sa priradili k novým zápasom. Urob to hneď, ako FPL zverejní nový rozpis a synchronizácia ho stiahne, ešte predtým, než hráči začnú tipovať. Zápasy netreba mazať, prepíšu sa. Trofeje ostanú; levely, štatistiky, odznaky a duely začnú od nuly:
+
+  ```sql
+  delete from duels;
+  delete from club_lineups;
+  delete from club_tips;
+  delete from club_tip_offers;
+  delete from match_tips;
+  delete from player_match_stats;
+  delete from notifications_sent;
+  ```
+
 - Pred novou sezónou Ligy majstrov treba starú vyčistiť v SQL editore, v tomto poradí:
 
   ```sql

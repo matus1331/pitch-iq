@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import type { Fixture, Profile } from '@/lib/data'
@@ -151,7 +152,7 @@ export function MatchTipCard({ fixture, home, away, myTip, others, profiles, use
               </li>
               {[...(myTip ? [myTip] : []), ...others].map((t) => (
                 <li key={t.user_id} className="grid grid-cols-[1fr_4rem_3.5rem] items-center py-1.5">
-                  <span className={`truncate ${t.user_id === userId ? 'font-semibold' : ''}`}>{profiles.get(t.user_id)?.nickname ?? '?'}</span>
+                  <Link to={`/hrac/${t.user_id}`} className={`truncate underline decoration-neutral-300 underline-offset-4 ${t.user_id === userId ? 'font-semibold' : ''}`}>{profiles.get(t.user_id)?.nickname ?? '?'}</Link>
                   <span className="scoreboard text-center">{tipLabel(t)}</span>
                   <span className="text-right font-semibold">{t.points != null ? `${t.points > 0 ? '+' : ''}${t.points}` : '–'}</span>
                 </li>

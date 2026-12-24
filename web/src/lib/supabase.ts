@@ -59,6 +59,16 @@ export function errorText(e: unknown): string {
   return 'Niečo sa pokazilo. Skús to znova.'
 }
 
+/** Every row of a query: PostgREST returns at most 1000 at a time. The query needs a stable order. */
+export async function allRows<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>): Promise<T[]> {
+  const out: T[] = []
+  for (;;) {
+    const rows = must(await page(out.length, out.length + 999)) as T[]
+    out.push(...rows)
+    if (rows.length < 1000) return out
+  }
+}
+
 /** Throw on Supabase error, return data. */
 export function must<T>(r: { data: T | null; error: unknown }): T {
   if (r.error) throw r.error
