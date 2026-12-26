@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
+import { Avatar } from '@/components/Avatar'
 import type { Row, TieBreak, TipStats } from '@/lib/standings'
 
 const STAT_COLS = [['Z', 'natipované zápasy'], ['🎯', 'presný výsledok'], ['✓', 'správny víťaz alebo remíza'], ['✗', 'netrafené'], ['Ø', 'priemerná chyba v góloch na tip']] as const
 const fmt = (v: number | null | undefined) => v == null ? '–' : v.toFixed(1).replace('.', ',')
 
 /** Ranked players; with `stats` also the hit counts of result tips. Shared by both competitions. */
-export function TipTable({ rows, me, nobody, swapKey, stats, moves, badgeOf, noteOf }: {
+export function TipTable({ rows, me, nobody, swapKey, stats, moves, avatars, badgeOf, noteOf }: {
   rows: (Row & TieBreak & { rank: number })[]
   me: string | undefined
   /** Nobody has points yet: no ranks. */
@@ -15,11 +16,13 @@ export function TipTable({ rows, me, nobody, swapKey, stats, moves, badgeOf, not
   stats?: Map<string, TipStats>
   /** Places moved in the latest round (positive = up); missing means no change. */
   moves?: Map<string, number>
+  /** Player avatars before the names (Môj klub shows the club badge instead). */
+  avatars?: boolean
   badgeOf?: (userId: string) => { src: string; alt: string } | undefined
   noteOf?: (userId: string) => string | undefined
 }) {
   const cols = stats
-    ? 'grid-cols-[1.5rem_minmax(0,1fr)_repeat(5,2rem)_2.5rem]'
+    ? 'grid-cols-[1.5rem_minmax(0,1fr)_repeat(5,1.625rem)_2.5rem]'
     : 'grid-cols-[1.5rem_minmax(0,1fr)_2.5rem]'
   return (
     <div key={`t-${swapKey}`} className="swap-in overflow-hidden rounded-xl bg-white text-neutral-900 shadow-md">
@@ -38,18 +41,20 @@ export function TipTable({ rows, me, nobody, swapKey, stats, moves, badgeOf, not
         const move = nobody ? undefined : moves?.get(r.user_id)
         return (
           <div key={r.user_id} className={`grid ${cols} items-center gap-x-1 border-b border-neutral-100 px-3 py-2.5 text-sm last:border-0 ${r.user_id === me ? 'bg-neutral-100 font-semibold' : ''}`}>
-            <span className="scoreboard text-base text-neutral-500">{nobody ? '–' : r.rank}</span>
-            <span className="flex min-w-0 items-center gap-1.5">
-              {badge && <img src={badge.src} alt={badge.alt} className="size-5" />}
-              <span className="truncate">{r.nickname}</span>
-              {note && <span className="shrink-0 text-xs font-normal text-neutral-500">{note}</span>}
-              {/* fixed slot at the end of the name cell, so the arrows line up under each other */}
+            <span className="scoreboard text-base leading-tight text-neutral-500">
+              {nobody ? '–' : r.rank}
               {move != null && (
-                <span className={`ml-auto w-8 shrink-0 text-xs font-semibold ${move > 0 ? 'text-green-600' : 'text-red-600'}`}
+                <span className={`block font-sans text-[11px] leading-none font-semibold tracking-normal ${move > 0 ? 'text-green-700' : 'text-red-700'}`}
                   title={`${move > 0 ? 'Posun nahor' : 'Pokles'} o ${Math.abs(move)} v poslednom kole`}>
-                  {move > 0 ? `▲+${move}` : `▼${move}`}
+                  {move > 0 ? '▲' : '▼'}{Math.abs(move)}
                 </span>
               )}
+            </span>
+            <span className="flex min-w-0 items-center gap-1.5">
+              {avatars && <Avatar userId={r.user_id} />}
+              {badge && <img src={badge.src} alt={badge.alt} className="size-7 shrink-0 object-contain" />}
+              <Link to={`/hrac/${r.user_id}`} className="-my-2 truncate py-2 underline decoration-neutral-300 underline-offset-4">{r.nickname}</Link>
+              {note && <span className="shrink-0 text-xs font-normal text-neutral-500">{note}</span>}
             </span>
             {stats && <>
               <span className="text-center">{st ? st.exact + st.right + st.wrong : 0}</span>

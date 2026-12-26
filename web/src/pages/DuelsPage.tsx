@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+import { Avatar } from '@/components/Avatar'
 import { ChallengeButton, DuelPanel, MATCH_DUELS_PER_ROUND, MIN_DUEL_R, useDuelRound, useDuelStanding } from '@/components/Duels'
 import { CardsSkeleton } from '@/components/Skeleton'
 import { useProfiles, useSession } from '@/lib/data'
@@ -45,8 +47,9 @@ function PlayerList({ s, userId, round, players }: {
         const p = players.find((x) => x.id === r.user_id)!
         return (
           <li key={r.user_id} className={`flex items-center gap-3 border-b border-neutral-100 px-4 py-3 last:border-0 ${me ? 'bg-neutral-100 font-semibold' : ''}`}>
+            <Avatar userId={r.user_id} className="size-9" />
             <span className="min-w-0 flex-1">
-              <span className="block truncate">{r.nickname}{me && ' (ty)'}</span>
+              <Link to={`/hrac/${r.user_id}`} className="block truncate underline decoration-neutral-300 underline-offset-4">{r.nickname}{me && ' (ty)'}</Link>
               <span className="block text-xs font-normal text-neutral-500">
                 Lv {s.levelOf(r.user_id)} · duely {rec.won} V · {rec.drawn} R · {rec.lost} P
               </span>

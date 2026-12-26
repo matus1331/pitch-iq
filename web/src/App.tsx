@@ -12,6 +12,7 @@ import { DUELS_ENABLED } from '@/lib/features'
 import { HowToPlay } from '@/pages/HowToPlay'
 import { Login } from '@/pages/Login'
 import { Onboarding } from '@/pages/Onboarding'
+import { Player } from '@/pages/Player'
 import { PremierLeague } from '@/pages/PremierLeague'
 import { Profile } from '@/pages/Profile'
 import { Round } from '@/pages/Round'
@@ -42,7 +43,8 @@ export default function App() {
           <Route path="tabulky" element={<Standings />} />
           {DUELS_ENABLED && <Route path="duely" element={<DuelsPage />} />}
           <Route path="pravidla" element={<HowToPlay />} />
-          <Route path="profil" element={<Profile profile={profile.data} club={club} />} />
+          <Route path="profil" element={<Profile profile={profile.data} />} />
+          <Route path="hrac/:id" element={<Player me={profile.data} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

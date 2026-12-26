@@ -2,6 +2,7 @@ import { Crown, ListOrdered, Swords, Trophy, UserRound } from 'lucide-react'
 import { flushSync } from 'react-dom'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { PushPrompt } from '@/components/PushPrompt'
+import { WhatsNew } from '@/components/WhatsNew'
 import { type Profile, useDuels, useIqRows } from '@/lib/data'
 import { levelFor } from '@shared/level.ts'
 import { DUELS_ENABLED } from '@/lib/features'
@@ -47,6 +48,7 @@ export function Shell({ profile }: { profile: Profile }) {
         </div>
       </header>
       <PushPrompt />
+      <WhatsNew />
       <main className="page flex-1 px-3 pb-24">
         <div key={section} className={canMorph ? '' : 'page-enter'}>
           <Outlet />

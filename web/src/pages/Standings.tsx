@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { PillTabs } from '@/components/PillTabs'
 import { CardsSkeleton } from '@/components/Skeleton'
 import { TipLegend, TipTable } from '@/components/TipTable'
@@ -23,7 +24,9 @@ export function Standings() {
   const tips = useTipResults()
   const clTips = useClTips()
   const clFixtures = useClFixtures()
-  const [board, setBoard] = useState<Board>('individual')
+  // In the URL, so Back from a player's profile returns to the same table.
+  const [params, setParams] = useSearchParams()
+  const board = BOARDS.find((b) => b.id === params.get('sutaz'))?.id ?? 'individual'
   const [gw, setGw] = useState<number | null>(null)
   const cl = board === 'cl'
   const clRows = clResults(clTips.data ?? [], clFixtures.data ?? [])
@@ -52,7 +55,7 @@ export function Standings() {
   return (
     <section>
       <h1 className="font-heading mb-3 text-4xl leading-none">Tabuľky</h1>
-      <PillTabs tabs={BOARDS} value={board} onPick={(b) => { setBoard(b); setGw(null) }} />
+      <PillTabs tabs={BOARDS} value={board} onPick={(b) => { setParams({ sutaz: b }, { replace: true }); setGw(null) }} />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm">
         <p>{BOARDS.find((b) => b.id === board)!.about}</p>
         <label className="flex items-center gap-2">
@@ -77,6 +80,7 @@ export function Standings() {
         nobody={nobody}
         swapKey={`${board}-${gw}`}
         stats={board === 'club' ? undefined : stats}
+        avatars={board !== 'club'}
         badgeOf={board === 'club' ? (u) => {
           const team = teams.data?.byId.get(clubOf.get(u) ?? -1)
           return team && { src: badgeUrl(team.code), alt: team.name }

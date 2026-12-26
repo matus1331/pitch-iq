@@ -2,7 +2,7 @@
 import { useQuery } from '@tanstack/react-query'
 import type { MatchTip } from '@/components/MatchTipCard'
 import type { Fixture } from './data'
-import { must, supabase } from './supabase'
+import { allRows, must, supabase } from './supabase'
 
 export interface ClTeam { id: number; name: string; short_name: string; crest: string | null }
 
@@ -23,8 +23,8 @@ export const useClTips = () =>
   useQuery({
     queryKey: ['cl', 'tips'],
     queryFn: async () => {
-      // ponytail: PostgREST returns at most 1000 rows; page this once a season has more tips.
-      const rows = must(await supabase.from('cl_match_tips').select('*')) as Omit<MatchTip, 'kind' | 'outcome'>[]
+      const rows = await allRows<Omit<MatchTip, 'kind' | 'outcome'>>((from, to) =>
+        supabase.from('cl_match_tips').select('*').order('fixture_id').order('user_id').range(from, to))
       return rows.map((t): MatchTip => ({ ...t, kind: 'exact', outcome: null }))
     },
   })
