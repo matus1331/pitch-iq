@@ -11,7 +11,7 @@ import { useSession } from '@/lib/data'
  */
 const NEWS = {
   id: '2026-12-profil',
-  released: '2026-12-23',
+  released: '2026-12-26',
   // Grouped by where to find it, with the icon and name from the bottom menu.
   places: [
     { label: 'PL a LM', Icon: Crown, items: [
