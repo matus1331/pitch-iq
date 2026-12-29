@@ -5,8 +5,10 @@ import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.tsx'
 import { registerServiceWorker } from './lib/push'
+import { watchVersion } from './lib/version'
 
 registerServiceWorker()
+watchVersion()
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } })
 
