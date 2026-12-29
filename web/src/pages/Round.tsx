@@ -1,5 +1,4 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CardsSkeleton } from '@/components/Skeleton'
 import type { MatchTip } from '@/components/MatchTipCard'
@@ -25,9 +24,10 @@ export function Round() {
   const profiles = useProfiles()
   const options = useRoundGws()
   // A link like /?kolo=12&zapas=119 (from a duel) opens that round and scrolls to the match.
-  const [params] = useSearchParams()
+  // The round is in the URL, so Back from a player's profile returns to it. One no longer on offer is ignored.
+  const [params, setParams] = useSearchParams()
   const target = Number(params.get('zapas')) || null
-  const [picked, setPicked] = useState<number | null>(Number(params.get('kolo')) || null)
+  const picked = options.find((o) => o === Number(params.get('kolo')))
 
   const all = useQuery({
     queryKey: ['fixtures', options],
@@ -36,7 +36,7 @@ export function Round() {
       must(await supabase.from('fixtures').select('*')
         .or(`gameweek_id.in.(${options.join(',')}),gameweek_id.is.null`).order('kickoff_time')) as Fixture[],
   })
-  const gw = picked ?? defaultRound(all.data ?? [], options)
+  const gw = picked ?? (all.data && defaultRound(all.data, options))
   const { round, postponed } = splitRound(all.data ?? [], gw)
   const fixtures = { ...all, data: all.data && round }
   const ids = [...round, ...postponed].map((f) => f.id)
@@ -54,11 +54,12 @@ export function Round() {
     .reduce((s, t) => s + (t.points ?? 0), 0)
   return (
     <section>
-      <RoundHeader gw={gw} total={total} options={options} nameOf={(o) => `${o}. kolo`} onPick={setPicked} />
+      <RoundHeader gw={gw} total={total} options={options} nameOf={(o) => `${o}. kolo`} onPick={(o) => setParams({ kolo: String(o) }, { replace: true })} />
       <WelcomeCard userId={userId} />
-      {fixtures.isLoading && <CardsSkeleton />}
+      {(fixtures.isLoading || tips.isLoading) && <CardsSkeleton />}
       {fixtures.data?.length === 0 && <p>Pre toto kolo zatiaľ nie sú zápasy.</p>}
-      {all.data && <RoundMatches
+      {all.data && !tips.isLoading && <RoundMatches
+        key={gw}
         round={round}
         postponed={postponed}
         tips={tips.data ?? []}

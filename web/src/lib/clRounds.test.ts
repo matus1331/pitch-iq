@@ -15,17 +15,17 @@ describe('clRoundName', () => {
 })
 
 describe('clRounds', () => {
-  it('offers the round being played and the next one, and opens the first with a match to tip', () => {
+  it('offers the round being played and the next one, and opens the one being played', () => {
     expect(clRounds([played(4), played(5), f(5, soon), f(6, later), f(7, later)], now)).toEqual({ options: [5, 6], initial: 5 })
   })
-  it('opens the next round once the current one has nothing left to tip', () => {
+  it('opens the next round once the current one is over', () => {
     expect(clRounds([played(5), f(6, later)], now)).toEqual({ options: [5, 6], initial: 6 })
   })
   it('a match past its kickoff counts as played, even when the source has not reported it yet', () => {
-    expect(clRounds([f(5, past), f(6, later)], now)).toEqual({ options: [5, 6], initial: 6 })
+    expect(clRounds([f(5, past), f(6, later)], now)).toEqual({ options: [5, 6], initial: 5 })
   })
-  it('a started match is not open, even before its stored kickoff', () => {
-    expect(clRounds([f(5, soon, { started: true }), f(6, later)], now)).toEqual({ options: [5, 6], initial: 6 })
+  it('a started match keeps its round open, even before its stored kickoff', () => {
+    expect(clRounds([f(5, soon, { started: true }), f(6, later)], now)).toEqual({ options: [5, 6], initial: 5 })
   })
   it('a postponed match keeps nobody in its old round, with or without a new date', () => {
     expect(clRounds([f(3, null), f(3, later), played(5), f(6, later)], now)).toEqual({ options: [5, 6], initial: 6 })

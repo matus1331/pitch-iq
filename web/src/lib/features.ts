@@ -1,5 +1,5 @@
 /**
- * Duels are switched off in production until they are finished. The dev server (localhost) always has them;
- * a production build gets them with VITE_DUELS=on.
+ * Duels are switched off because nobody played them (December 2026). If nobody misses them by the end of the season
+ * (May 2027), delete them. VITE_DUELS=on brings them back, in a production build and on the dev server alike.
  */
-export const DUELS_ENABLED = import.meta.env.DEV || import.meta.env.VITE_DUELS === 'on'
+export const DUELS_ENABLED = import.meta.env.VITE_DUELS === 'on'

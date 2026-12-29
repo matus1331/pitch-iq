@@ -1,6 +1,7 @@
 import type { MatchTip } from '@/components/MatchTipCard'
 import type { Fixture } from './data'
 import type { ScoredTip } from './playerStats'
+import { defaultRound } from './roundView'
 import type { RoundRow } from './standings'
 
 const KNOCKOUT: Record<number, string> = { 9: 'Play-off', 10: 'Osemfinále', 11: 'Štvrťfinále', 12: 'Semifinále', 13: 'Finále' }
@@ -9,7 +10,7 @@ export const FIRST_KNOCKOUT_ROUND = 9
 
 export const clRoundName = (gw: number) => KNOCKOUT[gw] ?? `${gw}. kolo`
 
-type When = Pick<Fixture, 'gameweek_id' | 'kickoff_time' | 'started'>
+type When = Pick<Fixture, 'gameweek_id' | 'kickoff_time' | 'started' | 'finished'>
 
 /**
  * The rounds to show, as FPL does for the Premier League: the one being played (or played last) and the next one.
@@ -22,11 +23,11 @@ export function clRounds(fixtures: When[], now: number): { options: number[]; in
   const current = begun.length ? Math.max(...begun) : undefined
   const upcoming = fixtures.filter(open).map(gw).filter((g) => current == null || g > current)
   const options = [current, upcoming.length ? Math.min(...upcoming) : undefined].filter((g): g is number => g != null)
-  return { options, initial: options.find((o) => fixtures.some((f) => gw(f) === o && open(f))) ?? options[0] }
+  return { options, initial: defaultRound(fixtures, options) }
 }
 
 /** Matches of the chosen round, plus postponed ones: without a date, or still to be played from an older round. */
-export function clSplit<T extends When & Pick<Fixture, 'finished'>>(all: T[], gw: number | undefined, options: number[]) {
+export function clSplit<T extends When>(all: T[], gw: number | undefined, options: number[]) {
   return {
     round: all.filter((f) => f.gameweek_id === gw && f.kickoff_time),
     postponed: all.filter((f) => !f.finished && (!f.kickoff_time || f.gameweek_id! < (options[0] ?? 0))),

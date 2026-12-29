@@ -41,9 +41,6 @@ export interface ClubTip {
   value?: number | null
 }
 
-/** From this round on only exact scores can be tipped; older 1/X/2 tips still count. */
-export const EXACT_ONLY_FROM_GW = 12
-
 /** Right winner or draw: 3 IQ, plus 3 IQ when the exact score is right too. */
 export function scoreMatchTip(tip: MatchTip, home: number, away: number): number {
   const outcomeOf = (h: number, a: number) => (h > a ? 'H' : h < a ? 'A' : 'D')

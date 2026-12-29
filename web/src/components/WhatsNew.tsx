@@ -1,31 +1,27 @@
-import { Crown, ListOrdered, UserRound } from 'lucide-react'
+import { Crown, type LucideIcon, Swords } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Trophy } from '@/components/TrophyCabinet'
 import { Button } from '@/components/ui/button'
 import { useSession } from '@/lib/data'
+import { DUELS_ENABLED } from '@/lib/features'
 
 /**
  * The news of the latest release. For the next one, replace the texts, `id` and `released` (the day it goes live):
  * everybody who had an account before that day sees the window once per device.
  */
-const NEWS = {
-  id: '2026-12-profil',
-  released: '2026-12-26',
-  // Grouped by where to find it, with the icon and name from the bottom menu.
+const NEWS: { id: string; released: string; places: { label: string; Icon: LucideIcon; items: { to?: string; title: string; text: string }[] }[] } = {
+  id: '2026-12-zalozky',
+  released: '2026-12-30',
+  // Grouped by where to find it, with the icon and name from the bottom menu. News about something gone has no link.
   places: [
     { label: 'PL a LM', Icon: Crown, items: [
-      { to: '/', title: 'Neodohrané zápasy sú hore', text: 'Výsledky a body nájdeš hneď pod nimi.' },
+      { to: '/', title: 'Zápasy v záložkách', text: 'Jedným ťuknutím si vyberieš zápasy na tipovanie, tie, čo sa práve hrajú, alebo odohrané.' },
     ] },
-    { label: 'Profil', Icon: UserRound, items: [
-      { to: '/profil', title: 'Avatar', text: 'Vyber si karikatúru alebo vlastnú fotku.' },
-      { to: '/profil', title: 'Vitrína', text: 'Tvoje trofeje za každú sezónu.' },
-      { to: '/profil?sekcia=stats', title: 'Štatistiky', text: 'Ako trafíš víťaza, remízu aj skóre.' },
-      { to: '/profil?sekcia=badges', title: 'Odznaky', text: 'Zbieraj ich za tipy, od bronzu po zlato.' },
-    ] },
-    { label: 'Tabuľky', Icon: ListOrdered, items: [
-      { to: '/tabulky', title: 'Profily kamošov', text: 'Ťukni na meno a pozri si ich úspechy.' },
-    ] },
+    // Only when they are really off, so the window never announces it while the Duely tab is still there.
+    ...(DUELS_ENABLED ? [] : [{ label: 'Duely', Icon: Swords, items: [
+      { title: 'Duely sme odobrali', text: 'Skoro nikto ich nehral. Tvoje IQ, level aj miesto v tabuľkách ostávajú rovnaké.' },
+    ] }]),
   ],
 }
 
@@ -70,10 +66,17 @@ export function WhatsNew() {
               <ul className="min-w-0 flex-1">
                 {items.map((n) => (
                   <li key={n.title}>
-                    <Link to={n.to} onClick={close} className="block rounded-md py-1.5 focus-visible:outline-2">
-                      <span className="block leading-tight font-semibold underline decoration-neutral-300 underline-offset-4">{n.title}</span>
-                      <span className="mt-0.5 block text-sm text-neutral-600">{n.text}</span>
-                    </Link>
+                    {n.to ? (
+                      <Link to={n.to} onClick={close} className="block rounded-md py-1.5 focus-visible:outline-2">
+                        <span className="block leading-tight font-semibold underline decoration-neutral-300 underline-offset-4">{n.title}</span>
+                        <span className="mt-0.5 block text-sm text-neutral-600">{n.text}</span>
+                      </Link>
+                    ) : (
+                      <div className="py-1.5">
+                        <p className="leading-tight font-semibold">{n.title}</p>
+                        <p className="mt-0.5 text-sm text-neutral-600">{n.text}</p>
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>
