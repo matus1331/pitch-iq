@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { RoundHeader } from '@/components/RoundHeader'
 import { RoundMatches } from '@/components/RoundMatches'
 import { CardsSkeleton } from '@/components/Skeleton'
@@ -18,7 +19,8 @@ export function ChampionsLeague() {
   const profiles = useProfiles()
   // The choice of rounds must not jump under the player's hands at a kickoff.
   const [opened] = useState(() => Date.now())
-  const [picked, setPicked] = useState<number | null>(null)
+  // In the URL, so Back from a player's profile returns to the same round.
+  const [params, setParams] = useSearchParams()
 
   if ([teams, fixtures, tips, profiles].some((q) => q.isError && !q.data)) {
     return <p className="rounded-xl bg-black/25 p-3">Dáta sa nepodarilo načítať. Skús to znova o chvíľu.</p>
@@ -26,18 +28,18 @@ export function ChampionsLeague() {
   if (!session || !teams.data || !fixtures.data || !tips.data || !profiles.data) return <CardsSkeleton />
   const userId = session.user.id
   const { options, initial } = clRounds(fixtures.data, opened)
-  const gw = picked ?? initial
+  const gw = options.find((o) => o === Number(params.get('kolo'))) ?? initial
   const { round, postponed } = clSplit(fixtures.data, gw, options)
   const ids = new Set(round.map((f) => f.id))
   const total = tips.data.filter((t) => t.user_id === userId && ids.has(t.fixture_id)).reduce((s, t) => s + (t.points ?? 0), 0)
 
   return (
     <section>
-      <RoundHeader eyebrow="Liga majstrov" gw={gw} total={total} options={options} nameOf={clRoundName} onPick={setPicked} />
+      <RoundHeader eyebrow="Liga majstrov" gw={gw} total={total} options={options} nameOf={clRoundName} onPick={(o) => setParams({ kolo: String(o) }, { replace: true })} />
       {gw != null && gw >= FIRST_KNOCKOUT_ROUND && <p className="mb-3 text-sm">Platí skóre po 90 minútach, bez predĺženia a penált.</p>}
       {round.length === 0 && <p>Pre toto kolo zatiaľ nie sú zápasy.</p>}
       <RoundMatches
-        exactOnly
+        key={gw}
         round={round}
         postponed={postponed}
         tips={tips.data}

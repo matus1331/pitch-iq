@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
+import { DUELS_ENABLED } from './features'
 import type { ScoredTip, SeasonResult } from './playerStats'
 import { allRows, must, supabase } from './supabase'
 import type { RoundRow } from './standings'
@@ -132,7 +133,10 @@ export interface Duel {
 export const useDuels = () =>
   useQuery({
     queryKey: ['duels'],
-    queryFn: async () => must(await supabase.from('duels').select('*, duel_picks(user_id, pick)').order('created_at')) as Duel[],
+    // Switched off: no request, and pages that wait for duels go on with none.
+    queryFn: async () => (DUELS_ENABLED
+      ? must(await supabase.from('duels').select('*, duel_picks(user_id, pick)').order('created_at'))
+      : []) as Duel[],
   })
 
 /** Everyone's Rešpekt (the duel currency): balance and how much of it is riding on open duels. */

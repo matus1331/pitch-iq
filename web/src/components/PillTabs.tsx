@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 /** A switch with a white pill that slides under the chosen tab; tabs with `to` are links. */
 export function PillTabs<T extends string>({ tabs, value, onPick }: {
-  tabs: readonly { id: T; label: string; to?: string }[]
+  tabs: readonly { id: T; label: ReactNode; to?: string }[]
   value: T
   onPick?: (id: T) => void
 }) {

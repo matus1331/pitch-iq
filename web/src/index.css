@@ -190,8 +190,14 @@ html[data-nav='back'] .page-enter { animation-name: page-in-back; }
 .swap-in { animation: swap-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes swap-in { from { opacity: 0; transform: translateY(6px); } }
 
+/* Matches of another tab in a round: they come from the side of the tapped tab, in step with the pill above. */
+.slide-next, .slide-prev { animation: slide-from 420ms cubic-bezier(0.25, 0.6, 0.3, 1) both; }
+.slide-next { --from: 48px; }
+.slide-prev { --from: -48px; }
+@keyframes slide-from { from { opacity: 0; transform: translateX(var(--from)); } }
+
 @media (prefers-reduced-motion: reduce) {
   body { transition: none; }
-  .swap-in, .page-enter, .nav-pop { animation: none; }
+  .swap-in, .slide-next, .slide-prev, .page-enter, .nav-pop { animation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

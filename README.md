@@ -4,7 +4,7 @@ Bezplatná tipovačka Premier League pre partiu kamošov. Hráči zbierajú IQ b
 
 - **tipovanie výsledkov**: tipuje sa presný výsledok: za správneho víťaza alebo remízu 3 IQ, za presné skóre ďalšie 3 IQ (spolu 6),
 - **klubová súťaž**: pri každom zápase svojho klubu vyberieš 3 tipy zo šestice, ktorá sa losuje raz na kolo pre všetkých,
-- **duely**: vyzveš kamoša o 5, 10 alebo 20 IQ vo Výsledkoch alebo v Klube; kto naberie v kole v tej kategórii viac IQ, berie stávku.
+- **duely** (vypnuté, zapínajú sa premennou `VITE_DUELS=on`): vyzveš kamoša o 5, 10 alebo 20 IQ vo Výsledkoch alebo v Klube; kto naberie v kole v tej kategórii viac IQ, berie stávku,
 - **Liga majstrov**: samostatná súťaž v tipovaní výsledkov s vlastnou tabuľkou a rovnakým bodovaním (vo vyraďovacej časti platí skóre po 90 minútach). Do levelu sa neráta.
 
 Dáta Premier League sa berú z oficiálneho FPL API zadarmo, dáta Ligy majstrov z [football-data.org](https://www.football-data.org) (plán zadarmo). IQ body aj duely sa vyhodnocujú automaticky každých 10 minút.
