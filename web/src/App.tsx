@@ -3,6 +3,7 @@ import { Shell } from '@/components/Shell'
 import { PageSkeleton } from '@/components/Skeleton'
 import { Toaster } from '@/components/ui/sonner'
 import { useMyProfile, useSession, useTeams } from '@/lib/data'
+import { Beta } from '@/pages/Beta'
 import { ChampionsLeague } from '@/pages/ChampionsLeague'
 import { ChooseClub } from '@/pages/ChooseClub'
 import { ClubMatch } from '@/pages/ClubMatch'
@@ -40,6 +41,7 @@ export default function App() {
             <Route path="klub/kader" element={<ClubSquad profile={profile.data} />} />
           </Route>
           <Route path="liga-majstrov" element={<ChampionsLeague />} />
+          <Route path="beta" element={<Beta />} />
           <Route path="tabulky" element={<Standings />} />
           {DUELS_ENABLED && <Route path="duely" element={<DuelsPage />} />}
           <Route path="pravidla" element={<HowToPlay />} />

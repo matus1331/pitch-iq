@@ -6,6 +6,7 @@ Bezplatná tipovačka Premier League pre partiu kamošov. Hráči zbierajú IQ b
 - **klubová súťaž**: pri každom zápase svojho klubu vyberieš 3 tipy zo šestice, ktorá sa losuje raz na kolo pre všetkých,
 - **duely** (vypnuté, zapínajú sa premennou `VITE_DUELS=on`): vyzveš kamoša o 5, 10 alebo 20 IQ vo Výsledkoch alebo v Klube; kto naberie v kole v tej kategórii viac IQ, berie stávku,
 - **Liga majstrov**: samostatná súťaž v tipovaní výsledkov s vlastnou tabuľkou a rovnakým bodovaním (vo vyraďovacej časti platí skóre po 90 minútach). Do levelu sa neráta.
+- **Beta, stávky s tutovkami**: vidia ju len hráči na whiteliste. Na každé kolo sa vyberie 6 zápasov, hráč rozdelí najviac 50 tutoviek a za trafeného víťaza alebo remízu dostane vklad × kurz, za presné skóre dvojnásobok. IQ ani level neovplyvňuje.
 
 Dáta Premier League sa berú z oficiálneho FPL API zadarmo, dáta Ligy majstrov z [football-data.org](https://www.football-data.org) (plán zadarmo). IQ body aj duely sa vyhodnocujú automaticky každých 10 minút.
 
@@ -146,6 +147,22 @@ Vrátenie vráti zápasy na skutočné dáta FPL a zmaže body zo všetkých zá
    ```sql
    select status, return_message, start_time from cron.job_run_details order by start_time desc limit 5;
    ```
+
+### Beta: kto ju vidí
+
+Hráča pridáš v SQL editore:
+
+```sql
+insert into beta_users select id from profiles where nickname = '<prezývka>' on conflict do nothing;
+```
+
+Odoberieš ho takto (jeho stávky ostanú uložené):
+
+```sql
+delete from beta_users where user_id = (select id from profiles where nickname = '<prezývka>');
+```
+
+Beta potrebuje `ODDS_API_KEY`, bez kurzov sa staviť nedá. Pred novou sezónou vymaž zápasy aj stávky bety (`truncate beta_picks cascade`), lebo FPL používa čísla zápasov znova.
 
 ### 2. Prihlásenie cez Google
 
