@@ -19,6 +19,10 @@ export interface Fixture {
   started: boolean
   finished_provisional: boolean
   finished: boolean
+  /** Decimal 1X2 odds, Premier League only; null until a bookmaker lists the match. */
+  odds_home?: number | null
+  odds_draw?: number | null
+  odds_away?: number | null
 }
 export interface Gameweek { id: number; is_current: boolean; is_next: boolean; finished: boolean }
 

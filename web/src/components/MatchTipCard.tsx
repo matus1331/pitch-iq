@@ -28,6 +28,33 @@ export function tipLabel(t: MatchTip) {
   return t.kind === '1x2' ? OUTCOME_LABEL[t.outcome!] : `${t.home_goals}:${t.away_goals}`
 }
 
+const oddsFmt = new Intl.NumberFormat('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+/**
+ * The odds under the teams they belong to: home, draw, away. The one that matches the typed score lights up.
+ * Information only, so it must not look like buttons.
+ */
+function Odds({ fixture, home, away, picked }: { fixture: Fixture; home: CardTeam; away: CardTeam; picked: 'H' | 'D' | 'A' | null }) {
+  const { odds_home, odds_draw, odds_away } = fixture
+  if (odds_home == null || odds_draw == null || odds_away == null) return null
+  const cells = [
+    { id: 'H' as const, odds: odds_home, label: `Kurz na výhru ${home.name}` },
+    { id: 'D' as const, odds: odds_draw, label: 'Kurz na remízu' },
+    { id: 'A' as const, odds: odds_away, label: `Kurz na výhru ${away.name}` },
+  ]
+  return (
+    <ul className="mx-4 mt-3 grid grid-cols-3 rounded-lg bg-neutral-100">
+      {cells.map((c) => (
+        <li key={c.id} className={`flex items-baseline justify-center gap-2 rounded-lg py-1.5 transition-colors duration-200 motion-reduce:transition-none ${c.id === picked ? 'bg-club text-club-ink' : ''}`}>
+          <span className="sr-only">{c.label}: </span>
+          <span className={`text-sm ${c.id === picked ? '' : 'text-neutral-600'}`} aria-hidden>{OUTCOME_LABEL[c.id]}</span>
+          <span className="font-semibold tabular-nums">{oddsFmt.format(c.odds)}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 const kickoffFmt = new Intl.DateTimeFormat('sk-SK', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })
 
 export function MatchTipCard({ fixture, home, away, myTip, others, profiles, userId, save: saveTip, onSaved, highlight }: {
@@ -93,6 +120,8 @@ export function MatchTipCard({ fixture, home, away, myTip, others, profiles, use
         {state === 'postponed' ? 'Zápas je odložený, termín zatiaľ nie je známy.'
           : `${kickoffFmt.format(new Date(fixture.kickoff_time!))}${state === 'scored' ? (fixture.finished ? ' · koniec' : ' · IQ sú predbežné') : ''}`}
       </p>
+      {state === 'open' && <Odds fixture={fixture} home={home} away={away}
+        picked={hg == null || ag == null ? null : hg > ag ? 'H' : hg < ag ? 'A' : 'D'} />}
 
       <div className="p-4">
         {state === 'open' ? (
