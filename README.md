@@ -36,7 +36,7 @@ npx supabase start
 npx supabase functions serve sync --env-file supabase/functions/.env
 ```
 
-`supabase/functions/.env` obsahuje `SYNC_SECRET=local-sync-secret` a pre Ligu majstrov `FOOTBALL_DATA_KEY=<kľúč>` (registrácia zadarmo na [football-data.org](https://www.football-data.org/client/register)). Bez kľúča sa Liga majstrov preskočí. Prvá synchronizácia dát:
+`supabase/functions/.env` obsahuje `SYNC_SECRET=local-sync-secret` a pre Ligu majstrov `FOOTBALL_DATA_KEY=<kľúč>` (registrácia zadarmo na [football-data.org](https://www.football-data.org/client/register)). Bez kľúča sa Liga majstrov preskočí. Kurzy na zápasy Premier League potrebujú `ODDS_API_KEY=<kľúč>` (zadarmo na [the-odds-api.com](https://the-odds-api.com), 500 kreditov mesačne). Sťahujú sa raz denne za 1 kredit, bez kľúča sa nezobrazia. Prvá synchronizácia dát:
 
 ```bash
 curl -X POST -H "Authorization: Bearer local-sync-secret" http://127.0.0.1:54321/functions/v1/sync
@@ -131,6 +131,10 @@ Vrátenie vráti zápasy na skutočné dáta FPL a zmaže body zo všetkých zá
 
    ```bash
    npx supabase secrets set FOOTBALL_DATA_KEY=<kluc-z-football-data.org>
+   ```
+
+   ```bash
+   npx supabase secrets set ODDS_API_KEY=<kluc-z-the-odds-api.com>
    ```
 
    ```bash
