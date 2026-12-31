@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import type { Fixture, Profile } from '@/lib/data'
+import { ODDS_HIDDEN } from '@/lib/features'
 import { errorText } from '@/lib/supabase'
 import { scoreText, tipState } from '@/lib/tipState'
 
@@ -120,7 +121,7 @@ export function MatchTipCard({ fixture, home, away, myTip, others, profiles, use
         {state === 'postponed' ? 'Zápas je odložený, termín zatiaľ nie je známy.'
           : `${kickoffFmt.format(new Date(fixture.kickoff_time!))}${state === 'scored' ? (fixture.finished ? ' · koniec' : ' · IQ sú predbežné') : ''}`}
       </p>
-      {state === 'open' && <Odds fixture={fixture} home={home} away={away}
+      {!ODDS_HIDDEN && state === 'open' && <Odds fixture={fixture} home={home} away={away}
         picked={hg == null || ag == null ? null : hg > ag ? 'H' : hg < ag ? 'A' : 'D'} />}
 
       <div className="p-4">
