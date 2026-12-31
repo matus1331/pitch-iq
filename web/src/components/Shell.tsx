@@ -1,4 +1,4 @@
-import { Crown, ListOrdered, Swords, Trophy, UserRound } from 'lucide-react'
+import { Crown, ListOrdered, Swords, Ticket, Trophy, UserRound } from 'lucide-react'
 import { flushSync } from 'react-dom'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { PushPrompt } from '@/components/PushPrompt'
@@ -6,11 +6,13 @@ import { WhatsNew } from '@/components/WhatsNew'
 import { type Profile, useDuels, useIqRows } from '@/lib/data'
 import { levelFor } from '@shared/level.ts'
 import { DUELS_ENABLED } from '@/lib/features'
+import { useIsBeta } from '@/lib/beta'
 import { iqSummary } from '@/lib/standings'
 
-const NAV = [
+const ALL_NAV = [
   { to: '/', label: 'PL', Icon: Crown },
   { to: '/liga-majstrov', label: 'LM', Icon: Trophy },
+  { to: '/beta', label: 'Beta', Icon: Ticket },
   { to: '/tabulky', label: 'Tabuľky', Icon: ListOrdered },
   { to: '/duely', label: 'Duely', Icon: Swords },
   { to: '/profil', label: 'Profil', Icon: UserRound },
@@ -19,6 +21,8 @@ const NAV = [
 export function Shell({ profile }: { profile: Profile }) {
   const iq = useIqRows()
   const duels = useDuels()
+  const beta = useIsBeta()
+  const NAV = ALL_NAV.filter((n) => n.to !== '/beta' || beta.data)
   const lv = iq.data && levelFor(iqSummary(iq.data.individual, iq.data.club, profile.id).peak)
   const navigate = useNavigate()
   const { pathname } = useLocation()

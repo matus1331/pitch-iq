@@ -29,13 +29,13 @@ export function tipLabel(t: MatchTip) {
   return t.kind === '1x2' ? OUTCOME_LABEL[t.outcome!] : `${t.home_goals}:${t.away_goals}`
 }
 
-const oddsFmt = new Intl.NumberFormat('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+export const oddsFmt = new Intl.NumberFormat('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 /**
  * The odds under the teams they belong to: home, draw, away. The one that matches the typed score lights up.
  * Information only, so it must not look like buttons.
  */
-function Odds({ fixture, home, away, picked }: { fixture: Fixture; home: CardTeam; away: CardTeam; picked: 'H' | 'D' | 'A' | null }) {
+export function Odds({ fixture, home, away, picked }: { fixture: Fixture; home: CardTeam; away: CardTeam; picked: 'H' | 'D' | 'A' | null }) {
   const { odds_home, odds_draw, odds_away } = fixture
   if (odds_home == null || odds_draw == null || odds_away == null) return null
   const cells = [
@@ -57,6 +57,55 @@ function Odds({ fixture, home, away, picked }: { fixture: Fixture; home: CardTea
 }
 
 const kickoffFmt = new Intl.DateTimeFormat('sk-SK', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })
+
+/** The frame every match card shares: teams, score and kickoff. `note` follows the kickoff time. */
+export function MatchCard({ fixture, home, away, note, highlight, children }: {
+  fixture: Fixture
+  home: CardTeam
+  away: CardTeam
+  note?: string
+  highlight?: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <article id={`zapas-${fixture.id}`} className={`rounded-xl bg-white text-neutral-900 shadow-md ${highlight ? 'ring-4 ring-[var(--club-secondary)]' : ''}`}>
+      <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pt-4">
+        <div className="flex items-center gap-2">
+          {home.badge && <img src={home.badge} alt="" className="size-8" />}
+          <span className="min-w-0 font-semibold wrap-break-word">{home.name}</span>
+        </div>
+        <span className="scoreboard text-2xl">{scoreText(fixture)}</span>
+        <div className="flex items-center justify-end gap-2 text-right">
+          <span className="min-w-0 font-semibold wrap-break-word">{away.name}</span>
+          {away.badge && <img src={away.badge} alt="" className="size-8" />}
+        </div>
+      </header>
+      <p className="px-4 pt-1 text-center text-xs text-neutral-500">
+        {tipState(fixture) === 'postponed' ? 'Zápas je odložený, termín zatiaľ nie je známy.'
+          : `${kickoffFmt.format(new Date(fixture.kickoff_time!))}${note ?? ''}`}
+      </p>
+      {children}
+    </article>
+  )
+}
+
+/** The two goal fields of an open card. */
+export function ScoreInputs({ home, away, h, a, setH, setA }: {
+  home: CardTeam; away: CardTeam; h: string; a: string; setH: (v: string) => void; setA: (v: string) => void
+}) {
+  return (
+    <>
+      <input aria-label={`Góly ${home.name}`} inputMode="numeric" type="number" min={0} max={20} required value={h}
+        onChange={(e) => setH(e.target.value)} className="scoreboard h-14 w-16 rounded-lg border-2 border-neutral-300 text-center text-3xl" />
+      <span className="scoreboard text-2xl">:</span>
+      <input aria-label={`Góly ${away.name}`} inputMode="numeric" type="number" min={0} max={20} required value={a}
+        onChange={(e) => setA(e.target.value)} className="scoreboard h-14 w-16 rounded-lg border-2 border-neutral-300 text-center text-3xl" />
+    </>
+  )
+}
+
+/** A typed number of goals, null when it is not a valid one. */
+export const goals = (v: string) => (/^\d{1,2}$/.test(v) && Number(v) <= 20 ? Number(v) : null)
 
 export function MatchTipCard({ fixture, home, away, myTip, others, profiles, userId, save: saveTip, onSaved, highlight }: {
   fixture: Fixture
@@ -92,7 +141,6 @@ export function MatchTipCard({ fixture, home, away, myTip, others, profiles, use
   }
 
   // A full score saves itself.
-  const goals = (v: string) => (/^\d{1,2}$/.test(v) && Number(v) <= 20 ? Number(v) : null)
   const [hg, ag] = [goals(h), goals(a)]
   const changed = hg != null && ag != null && !(myTip?.kind === 'exact' && myTip.home_goals === hg && myTip.away_goals === ag)
   useEffect(() => {
@@ -102,25 +150,9 @@ export function MatchTipCard({ fixture, home, away, myTip, others, profiles, use
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hg, ag, changed, state])
 
-  const score = scoreText(fixture)
-
   return (
-    <article id={`zapas-${fixture.id}`} className={`rounded-xl bg-white text-neutral-900 shadow-md ${highlight ? 'ring-4 ring-[var(--club-secondary)]' : ''}`}>
-      <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pt-4">
-        <div className="flex items-center gap-2">
-          {home.badge && <img src={home.badge} alt="" className="size-8" />}
-          <span className="min-w-0 font-semibold wrap-break-word">{home.name}</span>
-        </div>
-        <span className="scoreboard text-2xl">{score}</span>
-        <div className="flex items-center justify-end gap-2 text-right">
-          <span className="min-w-0 font-semibold wrap-break-word">{away.name}</span>
-          {away.badge && <img src={away.badge} alt="" className="size-8" />}
-        </div>
-      </header>
-      <p className="px-4 pt-1 text-center text-xs text-neutral-500">
-        {state === 'postponed' ? 'Zápas je odložený, termín zatiaľ nie je známy.'
-          : `${kickoffFmt.format(new Date(fixture.kickoff_time!))}${state === 'scored' ? (fixture.finished ? ' · koniec' : ' · IQ sú predbežné') : ''}`}
-      </p>
+    <MatchCard fixture={fixture} home={home} away={away} highlight={highlight}
+      note={state === 'scored' ? (fixture.finished ? ' · koniec' : ' · IQ sú predbežné') : ''}>
       {!ODDS_HIDDEN && state === 'open' && <Odds fixture={fixture} home={home} away={away}
         picked={hg == null || ag == null ? null : hg > ag ? 'H' : hg < ag ? 'A' : 'D'} />}
 
@@ -130,11 +162,7 @@ export function MatchTipCard({ fixture, home, away, myTip, others, profiles, use
             <p className="mb-3 text-center text-sm text-neutral-600">Víťaz alebo remíza <b>3 IQ</b>, presné skóre <b>+3 IQ</b></p>
             <form className="flex items-center justify-center gap-3"
               onSubmit={(e) => { e.preventDefault(); if (changed) save({ kind: 'exact', home_goals: hg!, away_goals: ag! }) }}>
-              <input aria-label={`Góly ${home.name}`} inputMode="numeric" type="number" min={0} max={20} required value={h}
-                onChange={(e) => setH(e.target.value)} className="scoreboard h-14 w-16 rounded-lg border-2 border-neutral-300 text-center text-3xl" />
-              <span className="scoreboard text-2xl">:</span>
-              <input aria-label={`Góly ${away.name}`} inputMode="numeric" type="number" min={0} max={20} required value={a}
-                onChange={(e) => setA(e.target.value)} className="scoreboard h-14 w-16 rounded-lg border-2 border-neutral-300 text-center text-3xl" />
+              <ScoreInputs home={home} away={away} h={h} a={a} setH={setH} setA={setA} />
             </form>
             <p className="mt-2 h-5 text-center text-sm" aria-live="polite">
               {error ? <span className="text-red-700">{error}</span>
@@ -166,6 +194,6 @@ export function MatchTipCard({ fixture, home, away, myTip, others, profiles, use
           </>
         )}
       </div>
-    </article>
+    </MatchCard>
   )
 }

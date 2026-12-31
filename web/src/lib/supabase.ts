@@ -45,6 +45,9 @@ const MESSAGES: Record<string, string> = {
   DUEL_PICK_INVALID: 'Vyber si tip: 1, 1X, X, X2 alebo 2.',
   DUEL_NOT_YOURS: 'Tento duel nie je tvoj.',
   DUEL_NOT_PENDING: 'Na tento duel sa už odpovedalo.',
+  BET_NO_ODDS: 'Na tento zápas zatiaľ nie je kurz. Skús to neskôr.',
+  BET_ROUND_LIMIT: 'Na jedno kolo môžeš vsadiť najviac 50 tutoviek.',
+  BET_NO_FUNDS: 'Na takú stávku nemáš dosť tutoviek.',
   PUSH_INVALID: 'Notifikácie sa nepodarilo zapnúť. Skús to znova.',
   DUEL_CLOSED: 'Zápas alebo kolo už začalo, na duel sa už nedá odpovedať.',
 }

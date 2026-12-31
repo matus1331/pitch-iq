@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
+import { syncBeta } from './beta.ts'
 import { syncChampionsLeague } from './clSync.ts'
 import { fpl } from './fpl.ts'
 import { runNotify } from './notify.ts'
@@ -20,7 +21,10 @@ Deno.serve(async (req) => {
   if ('error' in cl) console.error('champions league', cl.error)
   const odds = await syncOdds(db, Deno.env.get('ODDS_API_KEY'))
   if ('error' in odds) console.error('odds', odds.error)
-  return Response.json({ ...pl, cl, odds }, { status: 'error' in pl ? 500 : 200 })
+  // After the odds and the results: it settles bets from what is stored by now.
+  const beta = await syncBeta(db)
+  if ('error' in beta) console.error('beta', beta.error)
+  return Response.json({ ...pl, cl, odds, beta }, { status: 'error' in pl ? 500 : 200 })
 })
 
 async function syncPremierLeague(db: SupabaseClient) {
